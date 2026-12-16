@@ -1,6 +1,5 @@
 import User from "../models/User.js";
 import { configureOpenAI } from "../config/openai-config.js";
-import { OpenAIApi } from "openai";
 export const sendChatsToUser = async (req, res, next) => {
     try {
         // User token check
@@ -15,7 +14,10 @@ export const sendChatsToUser = async (req, res, next) => {
     }
     catch (error) {
         console.log(error);
-        return res.status(500).json({ message: "ERROR BY MATHANGI IN CHAT CONTROLLERS", cause: error.message });
+        return res.status(500).json({
+            message: "ERROR BY MATHANGI IN CHAT CONTROLLERS",
+            cause: error instanceof Error ? error.message : String(error),
+        });
     }
 };
 export const generateChatCompletion = async (req, res, next) => {
@@ -23,7 +25,9 @@ export const generateChatCompletion = async (req, res, next) => {
     try {
         const user = await User.findById(res.locals.jwtData.id);
         if (!user) {
-            return res.status(401).json({ message: "User not registered OR Token malfunctioned" });
+            return res
+                .status(401)
+                .json({ message: "User not registered OR Token malfunctioned" });
         }
         // Grab chats of user
         const chats = user.chats.map(({ role, content }) => ({
@@ -32,15 +36,18 @@ export const generateChatCompletion = async (req, res, next) => {
         }));
         chats.push({ content: message, role: "user" });
         user.chats.push({ content: message, role: "user" });
-        // Send all chats with new one to openAI API
-        const config = configureOpenAI();
-        const openai = new OpenAIApi(config);
+        // Send all chats with new one to OpenAI API
+        const openai = configureOpenAI();
         // Get latest response
-        const chatResponse = await openai.createChatCompletion({
+        const chatResponse = await openai.chat.completions.create({
             model: "gpt-3.5-turbo",
             messages: chats,
         });
-        user.chats.push(chatResponse.data.choices[0].message);
+        const assistantMessage = chatResponse.choices[0].message;
+        user.chats.push({
+            role: "assistant",
+            content: assistantMessage.content || "",
+        });
         await user.save();
         return res.status(200).json({ chats: user.chats });
     }
@@ -66,7 +73,10 @@ export const deleteChats = async (req, res, next) => {
     }
     catch (error) {
         console.log(error);
-        return res.status(500).json({ message: "ERROR", cause: error.message });
+        return res.status(500).json({
+            message: "ERROR",
+            cause: error instanceof Error ? error.message : String(error),
+        });
     }
 };
 // import { NextFunction, Request, Response} from "express";
