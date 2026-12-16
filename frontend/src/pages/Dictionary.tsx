@@ -1,4 +1,3 @@
-import React from "react";
 import { Box, Card, CardContent, Typography, Grid } from '@mui/material';
 
 interface Data {

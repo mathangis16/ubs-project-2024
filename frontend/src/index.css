@@ -13,7 +13,7 @@ html,body{
 }
 
 .image-inverted{
-  filer: invert(100%);
+  filter: invert(100%);
 }
 
 .nav-link{

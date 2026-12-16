@@ -238,7 +238,6 @@ const Signup = () => {
   const navigate = useNavigate();
   const auth = useAuth();
   const [gender, setGender] = useState("");
-  const [age, setAge] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -261,9 +260,9 @@ const Signup = () => {
 
   useEffect(() => {
     if (auth?.user) {
-      return navigate("/menu");
+      navigate("/menu");
     }
-  }, [auth]);
+  }, [auth, navigate]);
 
   return (
     <Box

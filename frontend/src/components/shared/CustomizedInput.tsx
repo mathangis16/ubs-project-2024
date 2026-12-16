@@ -1,6 +1,4 @@
-import React from "react";
 import TextField from "@mui/material/TextField";
-import { bgcolor } from "@mui/system";
 type Props={
     name: string;
     type: string;
